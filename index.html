@@ -518,7 +518,7 @@ a.cred{display:block;text-decoration:none;color:inherit;transition-property:bord
     <label>Tell me about it<textarea id="m" required></textarea></label>
     <button class="btn primary" type="submit">Send message</button>
     <p class="empty" id="fmsg" role="status"></p>
-  </form><p class="fnote">This form opens your email app with the message ready to send.</p></div>
+  </form><p class="fnote">This form opens a ready-to-send email: in Gmail on computers, and in your email app on phones.</p></div>
 </div></section>
 </main>
 <footer><div class="wrap">
@@ -897,8 +897,15 @@ $("dlg").addEventListener("click",function(e){if(e.target===$("dlg"))$("dlg").cl
 $("form").addEventListener("submit",function(e){
   e.preventDefault();
   var body=encodeURIComponent($("m").value+"\n\n– "+$("n").value);
-  location.href="mailto:dachilieedits@gmail.com?subject="+encodeURIComponent("Project inquiry: "+$("t").value)+"&body="+body;
-  $("fmsg").textContent="Your email app should open with the message ready to send.";
+  var subj=encodeURIComponent("Project inquiry: "+$("t").value);
+  var mail="mailto:dachilieedits@gmail.com?subject="+subj+"&body="+body;
+  var mobile=matchMedia("(pointer:coarse)").matches||/Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
+  if(mobile){location.href=mail;$("fmsg").textContent="Your email app should open with the message ready to send."}
+  else{
+    var a=document.createElement("a");a.href="https://mail.google.com/mail/?view=cm&fs=1&to=dachilieedits%40gmail.com&su="+subj+"&body="+body;a.target="_blank";a.rel="noopener";
+    document.body.appendChild(a);a.click();a.remove();
+    $("fmsg").innerHTML='Gmail should open in a new tab with your message ready to send. Prefer another email app? <a href="'+mail+'">Open it there instead</a>.';
+  }
 });
 
 /* theme */
